@@ -23,9 +23,10 @@
 #define RECEIVED_THRESHOLD 8
 #define USB_ENUM_TIMEOUT_MS 1000 // Wie lange beim Start auf das Ende der USB Enumeration gewartet wird
 #define CYCLE_MS           1   // Time in ms for loop
-#define SS_SUBSLOT_PRE     11  // How much subslot around the actual slot I am allowed to send
-#define SS_SUBSLOT_POST    -3  // correction in sub slot to the actual cycle
-#define SS_SUBSLOT_RX_DIFF 8   // diference below this value is not notified
+#define SS_TX_SS                 -4   // correction in sub slot to the actual cycle declares always the ss before the next frame for sending
+#define SS_RX_SS                  9   // Relativ to recieved slot Modification to the subslot sign is used
+#define SS_RX_SS                  9   // Relativ to recieved slot Modification to the subslot sign is used
+#define SS_SUBSLOT_RX_DIFF        9  // difference in subslot a to local cycle a receive package is not special notified
 #define BLINKING_MS        500
 #define BLINKING_CNT       500  // Key led blinking update multiplied by slot time
 #define BLINKING_IT_CNT    5

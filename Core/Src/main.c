@@ -100,6 +100,8 @@ static gpio_port_t slave_ledline = {
             { .port = GPIOB, .pin = GPIO_PIN_6,  .def= false,  .inv= false, .conf = { .Mode = GPIO_MODE_OUTPUT_PP, .Speed=GPIO_SPEED_FREQ_LOW, .Pull = GPIO_NOPULL } }, //  rx_toggle,
        },
 };
+
+
 static gpio_port_t master_ledline = {
        .cnt =10,
        .pin = {
@@ -214,7 +216,7 @@ int main(void) {
     cycle_init(&cycle, shdl, SS_SUBSLOT_PRE, SS_SUBSLOT_POST, SS_SUBSLOT_RX_DIFF, CYCLE_MASTER_KEEP_ALIVE_CYCLE_CNT, &htim1);
 
     dev_handle_t mhdl = stateled_init(&system_state, &master_ledline, BLINKING_CNT * MY_SLOT_CNT, BLINKING_IT_CNT);
-    cycle_init(&mcycle, mhdl, SS_SUBSLOT_PRE, SS_SUBSLOT_POST, SS_SUBSLOT_RX_DIFF, CYCLE_MASTER_KEEP_ALIVE_CYCLE_CNT, &htim1);
+    cycle_init(&mcycle, mhdl,SS_TX_SS, SS_RX_SS, SS_SUBSLOT_RX_DIFF, CYCLE_MASTER_KEEP_ALIVE_CYCLE_CNT, &htim1);
 
     AppliFrame_Init(&frame, MASTER_SLOT);
     time_init(); // must be called after SystemClock_Config()
@@ -284,7 +286,7 @@ int main(void) {
     }
     cycle_set_master(&cycle, MASTER_SLOT);
     cycle_set_state(&cycle, SYNCHRONIZE);
-    cycle_set_slot(&cycle, SLAVE_SLOT, SLAVE);
+    cycle_set_slot(&cycle, SLAVE_SLOT, SLAVE, false);
     display_init(&system_state, BLINKING_CNT, &Font_6x8);
     display_write_txt2line(HEADING, "Do start", Centered);
     display_setAttr(0, BLINKING);
