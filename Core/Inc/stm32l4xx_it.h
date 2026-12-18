@@ -27,7 +27,7 @@ extern "C" {
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "msystem.h"
+#include "rb_system.h"
 #include "cycle.h"
 /* USER CODE END Includes */
 

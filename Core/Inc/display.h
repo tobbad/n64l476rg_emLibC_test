@@ -24,7 +24,7 @@ typedef enum {
 
 #define DOT_PER_LINE 16
 #define LINE_CNT SSD1306_HEIGHT/(10)-1
-#define CHAR_PER_LINE  (SSD1306_WIDTH/7 + 1)
+#define CHAR_PER_LINE  (SSD1306_WIDTH/7)
 
 //extern char* state2str[];
 #define ENTRY_SIZE 3

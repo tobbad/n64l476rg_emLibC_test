@@ -165,8 +165,6 @@ int main(void) {
     HAL_Init();
 
     /* USER CODE BEGIN Init */
-    uint8_t uniq_id[UNIQ_ID_LEN];
-    char    text[CHAR_PER_LINE];
     state_t system_state;
     state_init(&system_state);
     system_state.first = 1;
@@ -212,11 +210,6 @@ int main(void) {
     MX_QUADSPI_Init();
     MX_TIM2_Init();
     /* USER CODE BEGIN 2 */
-    dev_handle_t shdl = msystem_init(&system_state, &slave_ledline);
-    cycle_init(&cycle, shdl, SS_SUBSLOT_PRE, SS_SUBSLOT_POST, SS_SUBSLOT_RX_DIFF, CYCLE_MASTER_KEEP_ALIVE_CYCLE_CNT, &htim1);
-
-    dev_handle_t mhdl = stateled_init(&system_state, &master_ledline, BLINKING_CNT * MY_SLOT_CNT, BLINKING_IT_CNT);
-    cycle_init(&mcycle, mhdl,SS_TX_SS, SS_RX_SS, SS_SUBSLOT_RX_DIFF, CYCLE_MASTER_KEEP_ALIVE_CYCLE_CNT, &htim1);
 
     AppliFrame_Init(&frame, MASTER_SLOT);
     time_init(); // must be called after SystemClock_Config()
@@ -243,41 +236,37 @@ int main(void) {
     HAL_TIM_Base_Start(&htim2);
     sDev = keyboard_init(&serial_dev, &serial);
     eDev = keyboard_init(&eight_dev, NULL);
-    for (uint8_t i = 0; i < TX_BUFFER_SIZE - 2; i++) {
-        if (i % 10 == 0) {
-            line[i] = '0' + i / 10;
+    for (uint8_t i=0;i<TX_BUFFER_SIZE-2;i++) {
+        if (i%10==0){
+            cBuf[i]='0'+i/10;
         } else {
-            line[i] = '*';
+            cBuf[i]='*';
         }
     }
-    printf("%s" NL, line);
+    printf("%s"NL, cBuf);
     printf("*************" NL);
     printf("*************" NL);
     printf("Start logging" NL);
-    if (strlen(git_hash)) {
-        printf("Git hash             = %s:" NL, git_hash);
-        printf("MCU Series           = %s" NL, MCU);
-        board_get_unique_id(uniq_id, UNIQ_ID_LEN);
-        printf("UNIQ ID[0]           = 0x%04x" NL, *(uint16_t *)&uniq_id[0]);
-        printf("UNIQ ID[1]           = 0x%04x" NL, *(uint16_t *)&uniq_id[2]);
-        printf("UNIQ ID[2]           = 0x%04x" NL, *(uint16_t *)&uniq_id[4]);
-        printf("UNIQ ID[3]           = 0x%04x" NL, *(uint16_t *)&uniq_id[6]);
-        printf("UNIQ ID[4]           = 0x%04x" NL, *(uint16_t *)&uniq_id[8]);
-        printf("UNIQ ID[5]           = 0x%04x" NL, *(uint16_t *)&uniq_id[10]);
-        printf("sizeof(AppliFrame_t) = %d" NL, APPLIFRAME_SIZE_ON_AIR);
-        printf("sizeof(payload_t)    = %d" NL, sizeof(payload_t));
-        printf("sizeof(state_t)      = %d" NL, sizeof(state_t));
-        printf("HAL_VERSION          = %04lx" NL, HAL_GetHalVersion());
-#ifdef HAL_PCD_MODULE_ENABLED
-#ifdef USE_TINY_USB
-        printf("USB is active" NL);
-        msystem.usb_active = true;
-#else
-        printf("USB is inactive" NL);
-        msystem.usb_active = false;
-#endif
-#endif
+    if (serial.mode&USE_DMA_TX){
+        printf("Use DMA for UART" NL);
     }
+    dev_handle_t lhdl = rb_system_init(&system_state);
+    rb_system.sDev = keyboard_init(&serial_dev, &serial);
+    rb_system.eDev = keyboard_init(&eight_dev, NULL);
+    keyboard_state(rb_system.sDev, &system_state);
+    cycle_init(&cycle, lhdl, SS_TX_SS, SS_RX_SS, SS_SUBSLOT_RX_DIFF, CYCLE_MASTER_KEEP_ALIVE_CYCLE_CNT, &htim1);
+    rb_system_info(NULL);
+#ifdef HAL_PCD_MODULE_ENABLED
+#if USE_TINY_USB == 1
+   printf("tinyUSBUSB is active" NL);
+#if TINY_USB_MSC==1
+   // msc_disk_init() lief vor der Konsole: Ergebnis (FAT da / formatiert / Fehler) hier nachholen
+   msc_print_info();
+#endif
+#else
+   printf("USB is inactive" NL);
+#endif
+#endif
     time_print(stxhdl, "Serial after startup", true, true);
     for (uint8_t a = 1; a < 128; a++) {
         if (HAL_I2C_IsDeviceReady(&hi2c1, a << 1, 2, 10) == HAL_OK) {
@@ -286,7 +275,8 @@ int main(void) {
     }
     cycle_set_master(&cycle, MASTER_SLOT);
     cycle_set_state(&cycle, SYNCHRONIZE);
-    cycle_set_slot(&cycle, SLAVE_SLOT, SLAVE, false);
+    cycle_set_role(&cycle , SLAVE);
+    cycle_set_slot(&cycle, SLAVE_SLOT, false);
     display_init(&system_state, BLINKING_CNT, &Font_6x8);
     display_write_txt2line(HEADING, "Do start", Centered);
     display_setAttr(0, BLINKING);
@@ -311,8 +301,8 @@ int main(void) {
         uint32_t delta_tick = tTick - lTick;
         if (delta_tick > BLINKING_MS) {
             lTick = tTick;
-            GpioPinToggle(&msystem.user_pin->pin[user_led]);
-            GpioPinToggle(&msystem.user_pin->pin[radio_led]);
+            GpioPinToggle(&rb_system.user_pin->pin[user_led]);
+            GpioPinToggle(&rb_system.user_pin->pin[radio_led]);
         }
         time_stop(timehdl, NULL);
     }
