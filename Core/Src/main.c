@@ -258,7 +258,7 @@ int main(void) {
             printf("I2C device @ 0x%02X" NL, a); // SSD1306: erwartet 0x3C (oder 0x3D)
         }
     }
-    cycle_set_state(&cycle, SYNCHRONIZE);
+
     cycle_set_master(&cycle, MASTER_SLOT);
     cycle_set_slot(&cycle, SLAVE_SLOT, false);
     display_init(&system_state, BLINKING_CNT, &Font_6x8);
@@ -270,15 +270,21 @@ int main(void) {
     keyboard_reset(sDev);
     keyboard_reset(eDev);
     display_write_txt2line(HEADING, "slot = 3", Centered);
-
-    printf("Set synchronisation state to %s" NL, idxa2str(&synca2str, cycle_get_state(&cycle)));
+    cycle_set_state(&cycle, SYNCHRONIZE);
+    printf("Set synchronisation state to %s" NL, idxa2str(&synca2str, SYNCHRONIZE));
     uint32_t lTick = HAL_GetTick();
+    read_state =SYNCHRONIZE;
     /* USER CODE END 2 */
 
     /* Infinite loop */
     /* USER CODE BEGIN WHILE */
     while (1) {
         /* USER CODE END WHILE */
+        system_state_e s = cycle_get_state(&cycle);
+        if (s!= read_state) {
+            read_state =   s;
+            cycle_text_print(&cycle, idxa2str(&synca2str, cycle_get_state(&cycle)));
+        }
 
         /* USER CODE BEGIN 3 */
         uint32_t tTick      = HAL_GetTick();
@@ -287,6 +293,7 @@ int main(void) {
             lTick = tTick;
             GpioPinToggle(&rb_system.user_pin->pin[user_led]);
             GpioPinToggle(&rb_system.user_pin->pin[radio_led]);
+            cycle_text_print(&cycle, idxa2str(&synca2str, cycle_get_state(&cycle)));
         }
         time_stop(timehdl, NULL);
     }
