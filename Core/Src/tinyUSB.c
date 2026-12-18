@@ -22,10 +22,10 @@
  * THE SOFTWARE.
  *
  */
-#include "cycle.h"
-#include "main.h"
-#include "stm32l4xx_hal.h"
 #include "tusb.h"
+#include "stm32l4xx_hal.h"
+#include "main.h"
+#include "cycle.h"
 #include <stdarg.h>
 #include <stdio.h>
 
@@ -69,13 +69,13 @@ void tinyUSB_app_task(void) {
 
 void tud_cdc_rx_cb(uint8_t itf) {
     uint32_t count = tud_cdc_n_available(itf);
-    if (count > 0) {
-        tud_cdc_n_read(itf, urx_buffer.mem, RX_BUFFER_SIZE);
+    if (count>0) {
+        count = MIN(count, urx_buffer.size-urx_buffer.used);
+        tud_cdc_n_read(itf, urx_buffer.mem, count );
         buffer_set(&urx_buffer, urx_buffer.mem, count);
         time_start(urxhdl, count, urx_buffer.mem, &cycle);
     }
 }
 
-void tud_cdc_tx_complete_cb(uint8_t itf) {
-    time_stop(utxhdl, NULL);
-}
+// tud_cdc_tx_complete_cb(): nicht gebraucht.  utxhdl misst in _write() (serial.c)
+// Start und Stop im selben Aufruf - ein Stop hier passte zu keinem Start.

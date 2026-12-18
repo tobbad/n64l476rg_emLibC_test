@@ -13,6 +13,7 @@
 #include "options.h"
 #include "cycle.h"
 #include "radio_stat.h"
+#include "persistent.h"
 
 #ifdef HAL_PCD_MODULE_ENABLED
 #if USE_TINY_USB==1

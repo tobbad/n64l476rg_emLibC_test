@@ -23,7 +23,6 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "cycle.h"
-#include "msystem.h"
 #include "stateled.h"
 #ifdef HAL_PCD_MODULE_ENABLED
 #ifdef USE_TINY_USB

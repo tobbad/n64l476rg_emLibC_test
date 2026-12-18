@@ -7,6 +7,7 @@
 
 #ifndef INC_RADIO_H_
 #define INC_RADIO_H_
+#if RADIO==1
 #include "S2LP_Gpio.h"
 
 #define DEFAULT_XTAL  26000000
@@ -34,4 +35,5 @@ const char *radio_cw2str(radio_cw_e res);
 void radio_verify_frequency(void);
 
 void radio_print_irq(S2LPIrqs* pIrq);
+#endif
 #endif /* INC_RADIO_H_ */

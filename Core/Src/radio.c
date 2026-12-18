@@ -7,6 +7,7 @@
 #include "common.h"
 #include "serial.h"
 #include "radio.h"
+#if radio==1
 #include "rb_system.h"
 #include "S2LP_Regs.h"
 #include "p2p_demo_settings.h"
@@ -340,3 +341,4 @@ void radio_print_irq(S2LPIrqs* pIrq) {
         }
     }
 }
+#endif

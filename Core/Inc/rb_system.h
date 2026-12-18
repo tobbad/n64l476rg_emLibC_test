@@ -18,7 +18,7 @@ typedef enum {
     user_led,
     radio_led,
     debug_pin,
-    user_pin,
+    _user_pin,
     buzzer_pin,
     USER_LED_CNT
 } user_pin_e;

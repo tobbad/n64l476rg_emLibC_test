@@ -85,21 +85,6 @@ time_handle_t   timehdl;
 char            line[TX_BUFFER_SIZE];
 time_handle_t   rtxhdl = -1;
 time_handle_t   rrxhdl = -1;
-static gpio_port_t slave_ledline = {
-       .cnt =10,
-       .pin = {
-            { .port = GPIOC, .pin = GPIO_PIN_4,  .def= false,  .inv= false, .conf = { .Mode = GPIO_MODE_OUTPUT_PP, .Speed=GPIO_SPEED_FREQ_LOW, .Pull = GPIO_NOPULL } }, //  ddata_0,
-            { .port = GPIOB, .pin = GPIO_PIN_13, .def= false,  .inv= false, .conf = { .Mode = GPIO_MODE_OUTPUT_PP, .Speed=GPIO_SPEED_FREQ_LOW, .Pull = GPIO_NOPULL } }, //  ddata_1,
-            { .port = GPIOB, .pin = GPIO_PIN_14, .def= false,  .inv= false, .conf = { .Mode = GPIO_MODE_OUTPUT_PP, .Speed=GPIO_SPEED_FREQ_LOW, .Pull = GPIO_NOPULL } }, //  ddata_2,
-            { .port = GPIOB, .pin = GPIO_PIN_15, .def= false,  .inv= false, .conf = { .Mode = GPIO_MODE_OUTPUT_PP, .Speed=GPIO_SPEED_FREQ_LOW, .Pull = GPIO_NOPULL } }, //  ddata_3,
-            { .port = GPIOB, .pin = GPIO_PIN_1,  .def= false,  .inv= false, .conf = { .Mode = GPIO_MODE_OUTPUT_PP, .Speed=GPIO_SPEED_FREQ_LOW, .Pull = GPIO_NOPULL } }, //  ss_toggle,
-            { .port = GPIOB, .pin = GPIO_PIN_2,  .def= false,  .inv= false, .conf = { .Mode = GPIO_MODE_OUTPUT_PP, .Speed=GPIO_SPEED_FREQ_LOW, .Pull = GPIO_NOPULL } }, //  slot_toggle,
-            { .port = GPIOB, .pin = GPIO_PIN_11, .def= false,  .inv= false, .conf = { .Mode = GPIO_MODE_OUTPUT_PP, .Speed=GPIO_SPEED_FREQ_LOW, .Pull = GPIO_NOPULL } }, //  cycle_toggle,
-            { .port = GPIOB, .pin = GPIO_PIN_12, .def= false,  .inv= false, .conf = { .Mode = GPIO_MODE_OUTPUT_PP, .Speed=GPIO_SPEED_FREQ_LOW, .Pull = GPIO_NOPULL } }, //  tx_toggle,
-            { .port = GPIOB, .pin = GPIO_PIN_5,  .def= false,  .inv= false, .conf = { .Mode = GPIO_MODE_OUTPUT_PP, .Speed=GPIO_SPEED_FREQ_LOW, .Pull = GPIO_NOPULL } }, //  cycle_update,
-            { .port = GPIOB, .pin = GPIO_PIN_6,  .def= false,  .inv= false, .conf = { .Mode = GPIO_MODE_OUTPUT_PP, .Speed=GPIO_SPEED_FREQ_LOW, .Pull = GPIO_NOPULL } }, //  rx_toggle,
-       },
-};
 
 
 static gpio_port_t master_ledline = {
@@ -273,9 +258,8 @@ int main(void) {
             printf("I2C device @ 0x%02X" NL, a); // SSD1306: erwartet 0x3C (oder 0x3D)
         }
     }
-    cycle_set_master(&cycle, MASTER_SLOT);
     cycle_set_state(&cycle, SYNCHRONIZE);
-    cycle_set_role(&cycle , SLAVE);
+    cycle_set_master(&cycle, MASTER_SLOT);
     cycle_set_slot(&cycle, SLAVE_SLOT, false);
     display_init(&system_state, BLINKING_CNT, &Font_6x8);
     display_write_txt2line(HEADING, "Do start", Centered);

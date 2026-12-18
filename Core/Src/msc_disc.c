@@ -140,9 +140,6 @@ uint32_t tud_msc_inquiry2_cb(uint8_t lun, scsi_inquiry_resp_t *inquiry_resp, uin
 // return true allowing host to read/write this LUN e.g SD card inserted
 bool tud_msc_test_unit_ready_cb(uint8_t lun) {
     (void)lun;
-    if (!msystem.usb_active) {
-        return false;
-    }
     // RAM disk is ready until ejected
     if (ejected) {
         // Additional Sense 3A-00 is NOT_FOUND

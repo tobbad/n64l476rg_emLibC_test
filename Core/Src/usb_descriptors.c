@@ -263,7 +263,7 @@ uint8_t const *tud_descriptor_string_cb(uint8_t index, uint16_t langid) {
             // dfu-util -S target name cannot drift apart. rb_system_init() runs
             // before tusb_init() (see comment at rb_system.c:214), so the string is
             // filled by the time the host asks for it.
-            char const *serial = msystem.usbSerial;
+            char const *serial = rb_system.usbSerial;
 
             chr_count              = strlen(serial);
             size_t const max_count = sizeof(_desc_str) / sizeof(_desc_str[0]) - 1; // -1 for string type
