@@ -50,6 +50,7 @@ extern "C" {
 #include "githash.h"
 #include "display.h"
 #include "tusb.h"
+#include "nhandle.h"
 #include "system_definitions.h"
 
 

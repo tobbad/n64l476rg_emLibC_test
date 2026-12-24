@@ -427,7 +427,7 @@ dev_handle_t rb_system_init(state_t *system_state) {
         cmda2action.max_len = MAX(cmda2action.max_len, strLen);
     }
     shdl = stateled_init(system_state, &ledline, BLINKING_CNT * MY_SLOT_CNT, BLINKING_IT_CNT);
-    assert(shdl == STATELED_EXTERN);
+    assert((shdl == STATELED_EXTERN_0) ||(shdl == STATELED_EXTERN_1)) ;
     stateled_set_mask(shdl, 0xf);
 #if OPTION_SHOW_TIMING == 1
     stateled_toggle_polarity(shdl);

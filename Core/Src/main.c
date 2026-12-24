@@ -197,6 +197,7 @@ int main(void) {
     /* USER CODE BEGIN 2 */
 
     AppliFrame_Init(&frame, MASTER_SLOT);
+    nhandle_init();
     time_init(); // must be called after SystemClock_Config()
     timehdl = time_new("timehdl");
     time_set_max(timehdl, 1); // Keep boot up time
@@ -240,6 +241,8 @@ int main(void) {
     rb_system.eDev = keyboard_init(&eight_dev, NULL);
     keyboard_state(rb_system.sDev, &system_state);
     cycle_init(&cycle, lhdl, SS_TX_SS, SS_RX_SS, SS_SUBSLOT_RX_DIFF, CYCLE_MASTER_KEEP_ALIVE_CYCLE_CNT, &htim1);
+    dev_handle_t mlhdl= stateled_init(&system_state, &master_ledline, BLINKING_CNT * MY_SLOT_CNT, BLINKING_IT_CNT);
+    assert((mlhdl == STATELED_EXTERN_0) ||(mlhdl == STATELED_EXTERN_1)) ;
     rb_system_info(NULL);
 #ifdef HAL_PCD_MODULE_ENABLED
 #if USE_TINY_USB == 1
